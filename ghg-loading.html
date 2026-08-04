@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Industrial GHG Loading</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      font-family:'Inter',sans-serif;
+      background:
+        radial-gradient(circle at top,#16345f 0%,#08111f 45%,#050b16 100%);
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      color:#fff;
+    }
+
+    .background-grid{
+      position:absolute;
+      inset:0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size:60px 60px;
+      opacity:.35;
+      animation:gridMove 18s linear infinite;
+    }
+
+    @keyframes gridMove{
+      from{transform:translateY(0);}
+      to{transform:translateY(60px);}
+    }
+
+    .particles{
+      position:absolute;
+      inset:0;
+      overflow:hidden;
+    }
+
+    .particle{
+      position:absolute;
+      width:4px;
+      height:4px;
+      border-radius:50%;
+      background:#34D399;
+      opacity:.4;
+      animation:float 12s linear infinite;
+    }
+
+    @keyframes float{
+      from{
+        transform:translateY(100vh) scale(.5);
+        opacity:0;
+      }
+      10%{opacity:.5;}
+      90%{opacity:.5;}
+      to{
+        transform:translateY(-20vh) scale(1.2);
+        opacity:0;
+      }
+    }
+
+    .container{
+      position:relative;
+      width:440px;
+      padding:48px;
+      border-radius:28px;
+      background:rgba(9,18,33,.75);
+      backdrop-filter:blur(18px);
+      border:1px solid rgba(255,255,255,.08);
+      box-shadow:
+        0 30px 60px rgba(0,0,0,.45),
+        inset 0 1px 0 rgba(255,255,255,.04);
+      text-align:center;
+    }
+
+    .ring{
+      width:140px;
+      height:140px;
+      margin:0 auto 28px;
+      position:relative;
+    }
+
+    .ring::before{
+      content:'';
+      position:absolute;
+      inset:0;
+      border-radius:50%;
+      background:conic-gradient(
+        #2563EB,
+        #34D399,
+        #60A5FA,
+        #2563EB
+      );
+      animation:spin 2.6s linear infinite;
+      box-shadow:
+        0 0 30px rgba(37,99,235,.35),
+        0 0 60px rgba(16,185,129,.18);
+    }
+
+    .ring::after{
+      content:'';
+      position:absolute;
+      inset:12px;
+      border-radius:50%;
+      background:#08111f;
+      border:1px solid rgba(255,255,255,.06);
+    }
+
+    .logo{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:2;
+      font-weight:700;
+      font-size:30px;
+      color:#E2E8F0;
+      animation:pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes spin{
+      to{transform:rotate(360deg);}
+    }
+
+    @keyframes pulse{
+      0%,100%{
+        transform:scale(1);
+        text-shadow:0 0 10px rgba(96,165,250,.2);
+      }
+      50%{
+        transform:scale(1.06);
+        text-shadow:
+          0 0 18px rgba(96,165,250,.35),
+          0 0 30px rgba(16,185,129,.2);
+      }
+    }
+
+    h1{
+      font-size:28px;
+      letter-spacing:2px;
+      font-weight:700;
+      margin-bottom:8px;
+    }
+
+    .ghg{
+      color:#34D399;
+    }
+
+    .subtitle{
+      color:#94A3B8;
+      font-size:13px;
+      letter-spacing:1px;
+      margin-bottom:32px;
+    }
+
+    .status{
+      color:#CBD5E1;
+      font-size:14px;
+      margin-bottom:18px;
+      min-height:20px;
+      letter-spacing:.5px;
+    }
+
+    .progress-track{
+      width:100%;
+      height:8px;
+      background:rgba(255,255,255,.08);
+      border-radius:999px;
+      overflow:hidden;
+      margin-bottom:16px;
+    }
+
+    .progress{
+      width:0%;
+      height:100%;
+      border-radius:999px;
+      background:linear-gradient(
+        90deg,
+        #2563EB,
+        #60A5FA,
+        #34D399
+      );
+      box-shadow:0 0 18px rgba(37,99,235,.45);
+      animation:load 6s ease-in-out infinite;
+    }
+
+    @keyframes load{
+      0%{width:0%;}
+      20%{width:22%;}
+      45%{width:48%;}
+      70%{width:74%;}
+      90%{width:92%;}
+      100%{width:100%;}
+    }
+
+    .percent{
+      display:flex;
+      justify-content:space-between;
+      color:#94A3B8;
+      font-size:12px;
+      margin-bottom:28px;
+    }
+
+    .metrics{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:16px;
+    }
+
+    .metric{
+      padding:16px;
+      border-radius:16px;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.05);
+      transition:.3s ease;
+    }
+
+    .metric:hover{
+      background:rgba(255,255,255,.05);
+      transform:translateY(-2px);
+    }
+
+    .metric .label{
+      color:#94A3B8;
+      font-size:11px;
+      letter-spacing:.6px;
+      margin-bottom:6px;
+    }
+
+    .metric .value{
+      font-size:15px;
+      font-weight:600;
+      color:#E2E8F0;
+    }
+
+    .footer{
+      margin-top:28px;
+      color:#64748B;
+      font-size:12px;
+      letter-spacing:.5px;
+    }
+
+    .footer span{
+      color:#34D399;
+    }
+  </style>
+
+</head>
+<body>
+
+  <div class="background-grid"></div>
+
+  <div class="particles">
+    <div class="particle" style="left:10%;animation-delay:0s"></div>
+    <div class="particle" style="left:22%;animation-delay:2s"></div>
+    <div class="particle" style="left:35%;animation-delay:4s"></div>
+    <div class="particle" style="left:48%;animation-delay:1s"></div>
+    <div class="particle" style="left:60%;animation-delay:5s"></div>
+    <div class="particle" style="left:72%;animation-delay:3s"></div>
+    <div class="particle" style="left:84%;animation-delay:6s"></div>
+    <div class="particle" style="left:94%;animation-delay:2.5s"></div>
+  </div>
+
+  <div class="container">
+
+```
+<div class="ring">
+  <div class="logo">CO₂</div>
+</div>
+
+<h1>INDUSTRIAL <span class="ghg">GHG</span></h1>
+
+<div class="subtitle">
+  MONITOR • MEASURE • REPORT • MITIGATE
+</div>
+
+<div class="status" id="status">
+  Initializing emission intelligence...
+</div>
+
+<div class="progress-track">
+  <div class="progress"></div>
+</div>
+
+<div class="percent">
+  <span>System Sync</span>
+  <span id="percent">0%</span>
+</div>
+
+<div class="metrics">
+  <div class="metric">
+    <div class="label">DATA STREAM</div>
+    <div class="value">Connected</div>
+  </div>
+  <div class="metric">
+    <div class="label">COMPLIANCE</div>
+    <div class="value">Validated</div>
+  </div>
+  <div class="metric">
+    <div class="label">SCOPE</div>
+    <div class="value">1 • 2 • 3</div>
+  </div>
+  <div class="metric">
+    <div class="label">ANALYTICS</div>
+    <div class="value">Processing</div>
+  </div>
+</div>
+
+<div class="footer">
+  Building a <span>sustainable industrial future</span>
+</div>
+```
+
+  </div>
+
+  <script>
+    const status=document.getElementById('status');
+    const percent=document.getElementById('percent');
+
+    const messages=[
+      'Collecting facility data...',
+      'Analyzing emission sources...',
+      'Calculating carbon intensity...',
+      'Validating compliance metrics...',
+      'Synchronizing sustainability records...',
+      'Generating executive insights...',
+      'Preparing industrial dashboard...'
+    ];
+
+    let progress=0;
+
+    setInterval(()=>{
+      progress=(progress+1)%101;
+      percent.textContent=progress+'%';
+
+      const index=Math.min(
+        Math.floor(progress/15),
+        messages.length-1
+      );
+
+      status.textContent=messages[index];
+    },60);
+  </script>
+
+</body>
+</html>
