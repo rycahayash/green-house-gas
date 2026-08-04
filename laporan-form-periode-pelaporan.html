@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Industrial GHG - Buat Laporan Baru</title>
+    <!-- Google Fonts & FontAwesome / Lucide Icons SVG symbols -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #070c18;
+            --surface-bg: #0b1426;
+            --card-bg: rgba(13, 22, 41, 0.75);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --input-bg: rgba(15, 27, 51, 0.6);
+            --input-border: rgba(255, 255, 255, 0.12);
+            --input-focus: #10b981;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --text-light: #6b7280;
+            --brand-green: #10b981;
+            --brand-blue: #2563eb;
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #10b981 100%);
+            --gradient-glow: rgba(16, 185, 129, 0.15);
+            --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.5);
+            --particle-opacity: 0.6;
+            --toggle-bg: rgba(255, 255, 255, 0.06);
+            --divider: rgba(255, 255, 255, 0.1);
+            --sidebar-width: 260px;
+            --summary-box-bg: rgba(37, 99, 235, 0.08);
+            --summary-box-border: rgba(37, 99, 235, 0.25);
+            --stepper-line: rgba(255, 255, 255, 0.12);
+            --stepper-pending: rgba(255, 255, 255, 0.05);
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f4f7fb;
+            --surface-bg: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-border: rgba(226, 232, 240, 0.8);
+            --input-bg: #f8fafc;
+            --input-border: #cbd5e1;
+            --input-focus: #10b981;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-light: #64748b;
+            --brand-green: #059669;
+            --brand-blue: #2563eb;
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #059669 100%);
+            --gradient-glow: rgba(37, 99, 235, 0.1);
+            --shadow-card: 0 20px 40px rgba(0, 0, 0, 0.06);
+            --particle-opacity: 0.25;
+            --toggle-bg: rgba(0, 0, 0, 0.05);
+            --divider: rgba(0, 0, 0, 0.1);
+            --summary-box-bg: #eff6ff;
+            --summary-box-border: #bfdbfe;
+            --stepper-line: #e2e8f0;
+            --stepper-pending: #f1f5f9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Canvas Particle Background */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: var(--particle-opacity);
+        }
+
+        /* Glow effects */
+        .glow-sphere {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--gradient-glow) 0%, rgba(0,0,0,0) 70%);
+            z-index: 0;
+            pointer-events: none;
+            filter: blur(60px);
+        }
+
+        .glow-1 { top: -100px; right: 5%; }
+        .glow-2 { bottom: -100px; left: 10%; }
+
+        /* Sidebar Styling */
+        aside.sidebar {
+            width: var(--sidebar-width);
+            background: var(--surface-bg);
+            border-right: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 16px;
+            z-index: 20;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            padding: 0 8px 24px 8px;
+            border-bottom: 1px solid var(--divider);
+        }
+
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(16, 185, 129, 0.2));
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--brand-green);
+            flex-shrink: 0;
+        }
+
+        .logo-text h1 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .logo-text h1 span {
+            color: var(--brand-green);
+        }
+
+        .logo-text p {
+            font-size: 0.6rem;
+            letter-spacing: 1.2px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .nav-section {
+            margin-top: 24px;
+        }
+
+        .nav-section-title {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-light);
+            padding: 0 12px 10px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nav-item a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-item a:hover {
+            color: var(--text-main);
+            background: var(--toggle-bg);
+        }
+
+        .nav-item.active a {
+            color: #ffffff;
+            background: var(--gradient-primary);
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+        }
+
+        .sidebar-footer {
+            padding-top: 20px;
+            border-top: 1px solid var(--divider);
+        }
+
+        .user-profile-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            background: var(--toggle-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .user-info {
+            overflow: hidden;
+        }
+
+        .user-name {
+            font-size: 0.825rem;
+            font-weight: 600;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-role {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Main Content Wrapper */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Top Header Navigation */
+        header.top-navbar {
+            height: 70px;
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--card-border);
+            background: rgba(11, 20, 38, 0.6);
+            backdrop-filter: blur(15px);
+            position: sticky;
+            top: 0;
+            z-index: 15;
+        }
+
+        [data-theme="light"] header.top-navbar {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .breadcrumb a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--brand-green);
+        }
+
+        .breadcrumb span.current {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .notification-btn {
+            background: var(--toggle-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 7px;
+            height: 7px;
+            background: #ef4444;
+            border-radius: 50%;
+        }
+
+        .view-as-dropdown {
+            background: var(--toggle-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        /* Dark/Light Switcher Pill */
+        .theme-switch-wrapper {
+            display: flex;
+            align-items: center;
+            background: var(--toggle-bg);
+            border: 1px solid var(--card-border);
+            padding: 4px;
+            border-radius: 30px;
+        }
+
+        .theme-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.3s ease;
+        }
+
+        .theme-btn.active {
+            color: #ffffff;
+            background: #1e293b;
+        }
+
+        [data-theme="light"] .theme-btn.active {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        /* Main Container */
+        main.content-container {
+            padding: 32px;
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Page Title Bar */
+        .page-title-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .btn-back {
+            background: var(--toggle-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-back:hover {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: transparent;
+            transform: translateX(-3px);
+        }
+
+        .page-title-bar h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Stepper Navigation */
+        .stepper-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 36px;
+            position: relative;
+            padding: 0 10px;
+        }
+
+        .stepper-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 40px;
+            right: 40px;
+            height: 2px;
+            background: var(--stepper-line);
+            z-index: 1;
+        }
+
+        .step-item {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .step-circle {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--surface-bg);
+            border: 2px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+        }
+
+        .step-item.active .step-circle {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .step-item.completed .step-circle {
+            background: var(--brand-blue);
+            color: white;
+            border-color: var(--brand-blue);
+        }
+
+        .step-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-light);
+            transition: color 0.3s ease;
+        }
+
+        .step-item.active .step-label {
+            color: var(--brand-green);
+            font-weight: 700;
+        }
+
+        /* Form Card */
+        .form-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 36px;
+            backdrop-filter: blur(15px);
+            box-shadow: var(--shadow-card);
+        }
+
+        .form-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--divider);
+        }
+
+        .form-header-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--brand-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        .form-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .required-star {
+            color: #ef4444;
+        }
+
+        .input-hint {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        .select-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .select-wrapper svg {
+            position: absolute;
+            right: 14px;
+            color: var(--text-light);
+            pointer-events: none;
+        }
+
+        .form-select, .form-input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            outline: none;
+            appearance: none;
+            transition: all 0.2s ease;
+        }
+
+        .form-select:focus, .form-input:focus {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        /* Summary Preview Box */
+        .summary-box {
+            background: var(--summary-box-bg);
+            border: 1px solid var(--summary-box-border);
+            border-radius: 14px;
+            padding: 20px;
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .summary-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--brand-blue);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .summary-content {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .summary-period {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .summary-industry {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .summary-kbli {
+            font-size: 0.78rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        /* Form Actions Toolbar */
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 1px solid var(--divider);
+        }
+
+        .btn-secondary {
+            background: var(--toggle-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Footer */
+        footer.page-footer {
+            text-align: center;
+            padding: 24px;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            border-top: 1px solid var(--divider);
+            margin-top: auto;
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
+            aside.sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            aside.sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .mobile-menu-toggle {
+                display: block !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full-width {
+                grid-column: span 1;
+            }
+
+            .stepper-wrapper {
+                overflow-x: auto;
+                padding-bottom: 10px;
+                justify-content: flex-start;
+                gap: 24px;
+            }
+
+            .stepper-wrapper::before {
+                display: none;
+            }
+
+            main.content-container {
+                padding: 16px;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Particle Background Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Ambient Glow Backgrounds -->
+    <div class="glow-sphere glow-1"></div>
+    <div class="glow-sphere glow-2"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div>
+            <a href="#" class="sidebar-brand">
+                <div class="logo-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.5 19.1 19 21s1.5-2 2-3.5a7 7 0 0 0-13.8-3.6A8 8 0 0 0 3 17.5"></path>
+                        <path d="M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path>
+                        <path d="M12 2v3"></path>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>INDUSTRIAL <span>GHG</span></h1>
+                    <p>Platform Circle</p>
+                </div>
+            </a>
+
+            <!-- Navigation Sections -->
+            <div class="nav-section">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#">
+                            <div class="nav-item-content">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+                                Profile Fasilitas
+                            </div>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#">
+                            <div class="nav-item-content">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                                Dashboard
+                            </div>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#">
+                            <div class="nav-item-content">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                                Dashboard Industri
+                            </div>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#">
+                            <div class="nav-item-content">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                Facility Identity
+                            </div>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#">
+                            <div class="nav-item-content">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                                Assumptions & Factors
+                            </div>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Manage User</div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#">
+                            <div class="nav-item-content">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                                Manage User
+                            </div>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Master</div>
+                <ul class="nav-menu">
+                    <li class="nav-item active">
+                        <a href="laporan-list.html">
+                            <div class="nav-item-content">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M21 19c0 1.66-4 3-9 3s-9-1.34-9-3"></path></svg>
+                                Master Laporan
+                            </div>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Reference Data</div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#">
+                            <div class="nav-item-content">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                                Emission Factors DB
+                            </div>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#">
+                            <div class="nav-item-content">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                                Process Flows
+                            </div>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-profile-badge">
+                <div class="avatar">N</div>
+                <div class="user-info">
+                    <div class="user-name">Naufal Consultant</div>
+                    <div class="user-role">Industry Reporter</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+        <!-- Top Navigation Navbar -->
+        <header class="top-navbar">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+                <div class="breadcrumb">
+                    <a href="#">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+                        Dashboard
+                    </a>
+                    <span>/</span>
+                    <a href="laporan-list.html">Laporan</a>
+                    <span>/</span>
+                    <span class="current">Periode</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button class="notification-btn" title="Notifications">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    <span class="notification-dot"></span>
+                </button>
+
+                <div class="view-as-dropdown">
+                    <span>VIEW AS: <strong>INDUSTRY REPORTER</strong></span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                </div>
+
+                <!-- Dark / Light Theme Toggle -->
+                <div class="theme-switch-wrapper">
+                    <button class="theme-btn active" id="btn-dark" onclick="setTheme('dark')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                        Dark
+                    </button>
+                    <button class="theme-btn" id="btn-light" onclick="setTheme('light')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                        Light
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="content-container">
+            <!-- Title Bar with Back Button -->
+            <div class="page-title-bar">
+                <a href="laporan-list.html" class="btn-back" title="Kembali ke Daftar Laporan">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                </a>
+                <h2>Buat Laporan Baru</h2>
+            </div>
+
+            <!-- Stepper Progress Navigation -->
+            <nav class="stepper-wrapper" aria-label="Progress Langkah">
+                <div class="step-item active">
+                    <div class="step-circle">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </div>
+                    <span class="step-label">1. Periode</span>
+                </div>
+                <div class="step-item">
+                    <div class="step-circle">2</div>
+                    <span class="step-label">2. HS Code</span>
+                </div>
+                <div class="step-item">
+                    <div class="step-circle">3</div>
+                    <span class="step-label">3. Inventory Management</span>
+                </div>
+                <div class="step-item">
+                    <div class="step-circle">4</div>
+                    <span class="step-label">4. Diagram</span>
+                </div>
+                <div class="step-item">
+                    <div class="step-circle">5</div>
+                    <span class="step-label">5. Kuantitas</span>
+                </div>
+                <div class="step-item">
+                    <div class="step-circle">6</div>
+                    <span class="step-label">6. Hasil Emisi</span>
+                </div>
+            </nav>
+
+            <!-- Form Card Section -->
+            <section class="form-card">
+                <div class="form-header">
+                    <div class="form-header-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    </div>
+                    <h3>Periode Pelaporan</h3>
+                </div>
+
+                <form id="periodForm" onsubmit="handleNextStep(event)">
+                    <div class="form-grid">
+                        <!-- Tipe Periode Select -->
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                Tipe Periode <span class="required-star">*</span>
+                            </label>
+                            <div class="select-wrapper">
+                                <select class="form-select" id="periodTypeSelect" onchange="updatePeriodSummary()">
+                                    <option value="Monthly" selected>Bulanan (Monthly)</option>
+                                    <option value="Quarterly">Triwulanan (Quarterly)</option>
+                                    <option value="Annual">Tahunan (Annual)</option>
+                                </select>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                            </div>
+                            <span class="input-hint">Pilih frekuensi interval pelaporan emisi industri Anda.</span>
+                        </div>
+
+                        <!-- Tahun Select -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                Tahun <span class="required-star">*</span>
+                            </label>
+                            <div class="select-wrapper">
+                                <select class="form-select" id="yearSelect" onchange="updatePeriodSummary()">
+                                    <option value="2026" selected>2026</option>
+                                    <option value="2025">2025</option>
+                                    <option value="2024">2024</option>
+                                </select>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                            </div>
+                        </div>
+
+                        <!-- Bulan Select -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                Bulan <span class="required-star">*</span>
+                            </label>
+                            <div class="select-wrapper">
+                                <select class="form-select" id="monthSelect" onchange="updatePeriodSummary()">
+                                    <option value="Januari">Januari</option>
+                                    <option value="Februari">Februari</option>
+                                    <option value="Maret">Maret</option>
+                                    <option value="April">April</option>
+                                    <option value="Mei">Mei</option>
+                                    <option value="Juni">Juni</option>
+                                    <option value="Juli" selected>Juli</option>
+                                    <option value="Agustus">Agustus</option>
+                                    <option value="September">September</option>
+                                    <option value="Oktober">Oktober</option>
+                                    <option value="November">November</option>
+                                    <option value="Desember">Desember</option>
+                                </select>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Dynamic Box -->
+                    <div class="summary-box">
+                        <div class="summary-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                            Ringkasan Konfigurasi Pelaporan
+                        </div>
+                        <div class="summary-content">
+                            <div>
+                                <span style="font-size: 0.75rem; color: var(--text-light);">Periode Dipilih:</span>
+                                <div class="summary-period" id="displayPeriod">Juli 2026</div>
+                            </div>
+                            <div style="margin-top: 6px;">
+                                <span style="font-size: 0.75rem; color: var(--text-light);">Fasilitas Industri Terdaftar:</span>
+                                <div class="summary-industry">Generic Industry</div>
+                                <div class="summary-kbli">KBLI: 123456 - Generic Industry</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions Toolbar -->
+                    <div class="form-actions">
+                        <a href="laporan-list.html" class="btn-secondary">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            Batal
+                        </a>
+                        <button type="submit" class="btn-primary">
+                            Lanjut ke HS Code
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </main>
+
+        <!-- Page Footer -->
+        <footer class="page-footer">
+            © 2026 Platform Circle - UNDP. All rights reserved.
+        </footer>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Theme Switcher Functionality
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            const darkBtn = document.getElementById('btn-dark');
+            const lightBtn = document.getElementById('btn-light');
+            
+            if (theme === 'dark') {
+                darkBtn.classList.add('active');
+                lightBtn.classList.remove('active');
+            } else {
+                lightBtn.classList.add('active');
+                darkBtn.classList.remove('active');
+            }
+        }
+
+        // Mobile Sidebar Toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        // Dynamic Summary Box Update
+        function updatePeriodSummary() {
+            const month = document.getElementById('monthSelect').value;
+            const year = document.getElementById('yearSelect').value;
+            const periodType = document.getElementById('periodTypeSelect').value;
+            
+            const displayBox = document.getElementById('displayPeriod');
+            if (periodType === 'Monthly') {
+                displayBox.innerText = `${month} ${year}`;
+            } else if (periodType === 'Quarterly') {
+                displayBox.innerText = `Q3 (Triwulan III) ${year}`;
+            } else {
+                displayBox.innerText = `Tahun ${year}`;
+            }
+        }
+
+        // Handle Next Step Navigation Mock
+        function handleNextStep(e) {
+            e.preventDefault();
+            alert('Konfigurasi Periode Pelaporan berhasil disimpan! Melanjutkan ke langkah 2 (HS Code)...');
+        }
+
+        // Particle Canvas Animation
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.speedY = (Math.random() - 0.5) * 0.4;
+                this.color = Math.random() > 0.5 ? '#10b981' : '#2563eb';
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x > canvas.width) this.x = 0;
+                else if (this.x < 0) this.x = canvas.width;
+
+                if (this.y > canvas.height) this.y = 0;
+                else if (this.y < 0) this.y = canvas.height;
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const particleCount = Math.floor(window.innerWidth / 18);
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+    </script>
+</body>
+</html>
