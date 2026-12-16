@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emission Trading System - Dashboard</title>
+    <!-- Import Google Font: Open Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Open Sans', sans-serif;
+        }
+
+        body {
+            display: flex;
+            background-color: #f8fafc;
+            color: #334155;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 260px;
+            background-color: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            transition: width 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+
+        .sidebar.collapsed-sidebar {
+            width: 72px;
+        }
+
+        .sidebar.collapsed-sidebar .sidebar-brand span,
+        .sidebar.collapsed-sidebar .menu-category,
+        .sidebar.collapsed-sidebar .menu-link span,
+        .sidebar.collapsed-sidebar .arrow-icon,
+        .sidebar.collapsed-sidebar .sidebar-search-box,
+        .sidebar.collapsed-sidebar .sub-menu,
+        .sidebar.collapsed-sidebar .user-info {
+            display: none !important;
+        }
+
+        .sidebar.collapsed-sidebar .sidebar-brand {
+            justify-content: center;
+            padding: 20px 10px;
+        }
+
+        .sidebar.collapsed-sidebar .sidebar-footer {
+            justify-content: center;
+            padding: 16px 10px;
+        }
+
+        .sidebar.collapsed-sidebar .menu-link {
+            justify-content: center;
+            padding: 12px;
+        }
+
+        /* Rotasi icon toggle saat sidebar minimized */
+        .sidebar.collapsed-sidebar .collapse-toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .sidebar-brand {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #0f172a;
+            background-color: #ffffff;
+            border-bottom: 1px solid #f1f5f9;
+            flex-shrink: 0;
+            gap: 8px;
+        }
+
+        .brand-logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            overflow: hidden;
+        }
+
+        .brand-logo {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #059669, #10b981);
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        /* Tombol Toggle Hide/Unhide di Kanan Logo */
+        .collapse-btn {
+            background: none;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .collapse-btn:hover {
+            background-color: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+        .collapse-toggle-icon {
+            width: 16px;
+            height: 16px;
+            stroke: #64748b;
+            transition: transform 0.3s ease;
+        }
+
+        .close-btn { background: none; border: none; cursor: pointer; display: none; }
+        .close-btn svg { width: 24px; height: 24px; stroke: #64748b; }
+
+        .sidebar-search-box {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .sidebar-search-input {
+            width: 100%;
+            padding: 8px 12px 8px 32px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            outline: none;
+            background: #f8fafc;
+            font-family: 'Open Sans', sans-serif;
+            transition: border-color 0.2s;
+        }
+
+        .sidebar-search-input:focus {
+            border-color: #059669;
+            background: #fff;
+        }
+
+        .sidebar-search-wrap {
+            position: relative;
+        }
+
+        .sidebar-search-wrap svg {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 14px;
+            height: 14px;
+            stroke: #94a3b8;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 12px;
+            flex: 1;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .menu-category {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            padding: 16px 12px 8px 12px;
+            font-weight: 700;
+        }
+
+        .menu-item { margin-bottom: 4px; }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .menu-link svg {
+            width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+        }
+
+        .menu-link:hover { background-color: #f1f5f9; color: #0f172a; }
+        .menu-link.active-page { background-color: #ecfdf5; color: #047857; font-weight: 600; }
+
+        .menu-link .arrow-icon {
+            margin-left: auto; width: 14px; height: 14px; transition: transform 0.3s ease;
+        }
+
+        .sub-menu {
+            list-style: none; padding-left: 32px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-in-out;
+        }
+
+        .sub-menu .menu-link { padding: 8px 12px; font-size: 0.85rem; color: #64748b; }
+        .sub-menu .menu-link:hover { color: #059669; background-color: transparent; transform: translateX(4px); }
+
+        .menu-item.open .sub-menu { max-height: 300px; }
+        .menu-item.open .arrow-icon { transform: rotate(180deg); }
+
+        .sidebar-footer {
+            padding: 16px; border-top: 1px solid #e2e8f0; display: flex; align-items: center; gap: 12px; background: #fff; flex-shrink: 0;
+        }
+        .user-avatar { width: 36px; height: 36px; background: #cbd5e1; border-radius: 50%; flex-shrink: 0; }
+        .user-info h4 { font-size: 0.85rem; color: #0f172a; font-weight: 600; }
+        .user-info span { font-size: 0.75rem; color: #64748b; }
+
+        .sidebar-menu::-webkit-scrollbar { width: 5px; }
+        .sidebar-menu::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        /* --- KONTEN UTAMA --- */
+        .main-container {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+            width: calc(100% - 260px);
+            transition: margin-left 0.3s ease-in-out, width 0.3s ease-in-out;
+        }
+
+        .main-container.expanded {
+            margin-left: 72px;
+            width: calc(100% - 72px);
+        }
+
+        .topbar {
+            display: none; align-items: center; padding: 16px 20px; background: #fff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 50;
+        }
+        .hamburger-btn { background: none; border: none; cursor: pointer; display: flex; }
+        .hamburger-btn svg { width: 24px; height: 24px; stroke: #0f172a; }
+
+        .content-body { padding: 32px; }
+
+        /* Control Panel */
+        .odoo-control-panel {
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .odoo-search-container {
+            display: flex; align-items: center; flex: 1; min-width: 260px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px; flex-wrap: wrap; gap: 6px; cursor: text;
+        }
+        .odoo-search-container:focus-within { border-color: #059669; box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15); }
+
+        .search-facet {
+            display: inline-flex; align-items: center; background: #059669; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; gap: 6px; font-weight: 500;
+        }
+        .search-facet .remove-facet { cursor: pointer; font-weight: bold; opacity: 0.8; }
+        .search-facet .remove-facet:hover { opacity: 1; }
+
+        .odoo-search-input { border: none; background: transparent; outline: none; flex: 1; min-width: 100px; font-size: 0.875rem; padding: 4px; font-family: 'Open Sans', sans-serif; }
+        .odoo-search-container svg.search-icon { width: 16px; height: 16px; stroke: #64748b; margin-left: 4px; }
+
+        .odoo-actions { display: flex; gap: 8px; position: relative; align-items: center; flex-wrap: wrap; }
+        .odoo-dropdown { position: relative; display: inline-block; }
+
+        .odoo-btn {
+            background: #ffffff; border: 1px solid #cbd5e1; color: #334155; padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s; font-family: 'Open Sans', sans-serif;
+        }
+        .odoo-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+        .odoo-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+        .odoo-btn-reset {
+            background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: none; align-items: center; gap: 6px; transition: all 0.2s; font-family: 'Open Sans', sans-serif;
+        }
+        .odoo-btn-reset:hover { background: #fee2e2; }
+        .odoo-btn-reset.show { display: flex; }
+
+        .dropdown-menu-content {
+            display: none; position: absolute; right: 0; top: 100%; margin-top: 4px; background: #ffffff; min-width: 200px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; border-radius: 6px; z-index: 10; padding: 6px 0;
+        }
+        .dropdown-menu-content.show { display: block; }
+
+        .dropdown-header { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; padding: 6px 16px; font-weight: 700; }
+        .dropdown-item { padding: 8px 16px; font-size: 0.85rem; color: #334155; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+        .dropdown-item:hover { background: #f8fafc; color: #059669; }
+
+        /* Tabel Data & Collapsible Grouping */
+        .table-card { background: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0; overflow: hidden; }
+        .data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem; }
+        .data-table th { background-color: #f8fafc; color: #475569; font-weight: 600; padding: 12px 16px; border-bottom: 1px solid #e2e8f0; }
+        .data-table td { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; }
+        .data-table tr:hover:not(.group-header-row) { background-color: #f8fafc; }
+
+        .group-header-row {
+            background-color: #ecfdf5 !important; color: #065f46; font-weight: 700; cursor: pointer; user-select: none; transition: background 0.2s;
+        }
+        .group-header-row:hover { background-color: #d1fae5 !important; }
+
+        .badge { display: inline-block; padding: 4px 10px; font-size: 0.75rem; font-weight: 600; border-radius: 20px; }
+        .badge-elektronik { background-color: #ecfdf5; color: #047857; }
+        .badge-pakaian { background-color: #f0fdf4; color: #166534; }
+        .badge-makanan { background-color: #f7fee7; color: #3f6212; }
+        .badge-aktif { background-color: #dcfce7; color: #15803d; }
+        .badge-habis { background-color: #fee2e2; color: #b91c1c; }
+
+        /* Styling Tombol Aksi */
+        .action-btns {
+            display: flex;
+            gap: 6px;
+        }
+        .btn-action {
+            padding: 5px 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 4px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-family: 'Open Sans', sans-serif;
+        }
+        
+        .btn-detail {
+            background: #059669;
+            color: #ffffff;
+            border-color: #047857;
+        }
+        .btn-detail:hover {
+            background: #047857;
+            border-color: #065f46;
+        }
+
+        .btn-edit {
+            background: #f1f5f9;
+            color: #334155;
+            border-color: #cbd5e1;
+        }
+        .btn-edit:hover {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+
+        .btn-delete {
+            background: #fef2f2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+        .btn-delete:hover {
+            background: #fee2e2;
+            border-color: #fca5a5;
+        }
+
+        .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 90; display: none; opacity: 0; transition: opacity 0.3s; }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); width: 260px !important; }
+            .sidebar.active { transform: translateX(0); }
+            .main-container { margin-left: 0 !important; width: 100% !important; }
+            .topbar { display: flex; }
+            .close-btn { display: block; }
+            .sidebar-overlay.active { display: block; opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo-wrap">
+                <div class="brand-logo"></div>
+                <span>Carbon ETS</span>
+            </div>
+            <!-- Tombol Icon Hide/Unhide di Kanan Logo -->
+            <button class="collapse-btn" onclick="toggleSidebarCollapse()" title="Sembunyikan / Tampilkan Sidebar">
+                <svg class="collapse-toggle-icon" fill="none" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
+            </button>
+            <button class="close-btn" onclick="toggleSidebar()">
+                <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <div class="sidebar-search-box">
+            <div class="sidebar-search-wrap">
+                <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input type="text" id="sidebarSearchInput" class="sidebar-search-input" placeholder="Cari menu..." oninput="handleSidebarSearch(event)">
+            </div>
+        </div>
+
+        <ul class="sidebar-menu" id="sidebarMenuList">
+            <div class="menu-category" data-category="true">Utama</div>
+            <li class="menu-item" data-title="dashboard utama">
+                <a href="#" class="menu-link">
+                    <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span>Dashboard Utama</span>
+                </a>
+            </li>
+
+            <div class="menu-category" data-category="true">Manajemen Karbon</div>
+            <li class="menu-item open" id="menuProduct" data-title="kuota emisi semua unit kuota kategori kuota masuk pencatatan">
+                <a href="javascript:void(0)" class="menu-link active-page" onclick="toggleSubmenu('menuProduct')">
+                    <svg viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                    <span>Kuota & Emisi</span>
+                    <svg class="arrow-icon" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+                </a>
+                <ul class="sub-menu">
+                    <li data-title="semua unit list"><a href="#" class="menu-link active-page">Semua Unit (List)</a></li>
+                    <li data-title="kategori industri"><a href="#" class="menu-link">Kategori Industri</a></li>
+                    <li data-title="kuota masuk"><a href="#" class="menu-link">Alokasi Masuk</a></li>
+                    <li data-title="audit emisi"><a href="#" class="menu-link">Audit Emisi</a></li>
+                </ul>
+            </li>
+
+            <li class="menu-item" id="menuTrans" data-title="transaksi karbon trading lelang bursa">
+                <a href="javascript:void(0)" class="menu-link" onclick="toggleSubmenu('menuTrans')">
+                    <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                    <span>Trading & Lelang</span>
+                    <svg class="arrow-icon" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+                </a>
+                <ul class="sub-menu">
+                    <li data-title="order book"><a href="#" class="menu-link">Order Book Karbon</a></li>
+                    <li data-title="riwayat transaksi"><a href="#" class="menu-link">Riwayat Transaksi</a></li>
+                    <li data-title="sertifikat & skema"><a href="#" class="menu-link">Sertifikat & Skema</a></li>
+                </ul>
+            </li>
+
+            <div class="menu-category" data-category="true">Pengaturan Sistem</div>
+            <li class="menu-item" id="menuSettings" data-title="pengaturan admin manajemen user hak akses role">
+                <a href="javascript:void(0)" class="menu-link" onclick="toggleSubmenu('menuSettings')">
+                    <svg viewBox="0 0 24 24"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <span>Pengaturan Admin</span>
+                    <svg class="arrow-icon" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+                </a>
+                <ul class="sub-menu">
+                    <li data-title="manajemen user"><a href="#" class="menu-link">Manajemen User</a></li>
+                    <li data-title="hak akses role"><a href="#" class="menu-link">Hak Akses Role</a></li>
+                </ul>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="user-avatar"></div>
+            <div class="user-info">
+                <h4>Auditor Karbon</h4>
+                <span>auditor@ets-system.id</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div class="main-container" id="mainContainer">
+        <header class="topbar">
+            <button class="hamburger-btn" onclick="toggleSidebar()">
+                <svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <span style="margin-left: 16px; font-weight: 600;">ETS / Kuota & Emisi</span>
+        </header>
+
+        <main class="content-body">
+            <!-- CONTROL PANEL -->
+            <div class="odoo-control-panel">
+                <div class="odoo-search-container" onclick="document.getElementById('searchInput').focus()">
+                    <svg class="search-icon" fill="none" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <div id="activeFacets" style="display: flex; gap: 4px; flex-wrap: wrap;"></div>
+                    <input type="text" id="searchInput" class="odoo-search-input" placeholder="Cari unit atau kode emisi..." oninput="handleSearchInput(event)">
+                </div>
+
+                <div class="odoo-actions">
+                    <button id="resetBtn" class="odoo-btn-reset" onclick="resetAllState()">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                        Reset Filter
+                    </button>
+
+                    <div class="odoo-dropdown">
+                        <button class="odoo-btn" onclick="toggleDropdown('filterDropdown')">
+                            <svg viewBox="0 0 24 24"><path d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                            Filters
+                        </button>
+                        <div id="filterDropdown" class="dropdown-menu-content">
+                            <div class="dropdown-header">Status Kuota</div>
+                            <div class="dropdown-item" onclick="toggleFilter('status', 'Tersedia', 'Status: Tersedia')">Kuota Tersedia</div>
+                            <div class="dropdown-item" onclick="toggleFilter('status', 'Habis', 'Status: Habis')">Kuota Habis</div>
+                            <div class="dropdown-header">Sektor Industri</div>
+                            <div class="dropdown-item" onclick="toggleFilter('category', 'Energi', 'Sektor: Energi')">Energi</div>
+                            <div class="dropdown-item" onclick="toggleFilter('category', 'Manufaktur', 'Sektor: Manufaktur')">Manufaktur</div>
+                            <div class="dropdown-item" onclick="toggleFilter('category', 'Agrikultur', 'Sektor: Agrikultur')">Agrikultur</div>
+                        </div>
+                    </div>
+
+                    <div class="odoo-dropdown">
+                        <button class="odoo-btn" onclick="toggleDropdown('groupDropdown')">
+                            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
+                            Group By
+                        </button>
+                        <div id="groupDropdown" class="dropdown-menu-content">
+                            <div class="dropdown-header">Kelompokkan Berdasarkan</div>
+                            <div class="dropdown-item" onclick="setGroupBy('category', 'Sektor Industri')">Sektor Industri</div>
+                            <div class="dropdown-item" onclick="setGroupBy('status', 'Status Kuota')">Status Kuota</div>
+                            <div class="dropdown-item" onclick="setGroupBy('none', 'Tanpa Grouping')">-- Hapus Grouping --</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABEL DATA -->
+            <div class="table-card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Kode Unit</th>
+                            <th>Nama Instalasi / Perusahaan</th>
+                            <th>Sektor</th>
+                            <th>Kuota Karbon</th>
+                            <th>Valuasi / Ton</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- SCRIPT JAVASCRIPT -->
+    <script>
+        const masterData = [
+            { id: 1, sku: 'ETS-EN-01', name: 'pltu surralaya', displayName: 'PT Pembangkitan Jawa Bali (Unit 1)', category: 'Energi', badgeClass: 'badge-elektronik', stock: '12,500 Ton', price: 'Rp 75.000', status: 'Tersedia', statusClass: 'badge-aktif' },
+            { id: 2, sku: 'ETS-MF-02', name: 'semen indonesia', displayName: 'PT Semen Indonesia Tbk', category: 'Manufaktur', badgeClass: 'badge-pakaian', stock: '4,500 Ton', price: 'Rp 72.000', status: 'Tersedia', statusClass: 'badge-aktif' },
+            { id: 3, sku: 'ETS-AG-03', name: 'agro lestari', displayName: 'PT Agro Lestari Mandiri', category: 'Agrikultur', badgeClass: 'badge-makanan', stock: '0 Ton', price: 'Rp 70.000', status: 'Habis', statusClass: 'badge-habis' },
+            { id: 4, sku: 'ETS-EN-04', name: 'pertamina ep', displayName: 'PT Pertamina EP Asset 3', category: 'Energi', badgeClass: 'badge-elektronik', stock: '28,000 Ton', price: 'Rp 78.000', status: 'Tersedia', statusClass: 'badge-aktif' },
+            { id: 5, sku: 'ETS-MF-05', name: 'krakatau steel', displayName: 'PT Krakatau Steel (Persero) Tbk', category: 'Manufaktur', badgeClass: 'badge-pakaian', stock: '0 Ton', price: 'Rp 74.000', status: 'Habis', statusClass: 'badge-habis' }
+        ];
+
+        let state = {
+            searchQuery: '',
+            filters: [],
+            groupBy: 'none'
+        };
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        function toggleSidebarCollapse() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContainer = document.getElementById('mainContainer');
+            
+            sidebar.classList.toggle('collapsed-sidebar');
+            mainContainer.classList.toggle('expanded');
+        }
+
+        function handleSidebarSearch(event) {
+            const query = event.target.value.toLowerCase().trim();
+            const menuList = document.getElementById('sidebarMenuList');
+            const items = menuList.querySelectorAll('.menu-item');
+            const categories = menuList.querySelectorAll('.menu-category');
+
+            if (!query) {
+                items.forEach(i => i.style.display = '');
+                categories.forEach(c => c.style.display = '');
+                return;
+            }
+
+            categories.forEach(c => c.style.display = 'none');
+
+            items.forEach(item => {
+                const title = item.getAttribute('data-title') || '';
+                if (title.includes(query)) {
+                    item.style.display = '';
+                    if(item.classList.contains('sub-menu') || item.querySelector('.sub-menu')) {
+                        item.classList.add('open');
+                    }
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        function toggleSubmenu(menuId) {
+            const menu = document.getElementById(menuId);
+            menu.classList.toggle('open');
+        }
+
+        function toggleDropdown(dropdownId) {
+            document.querySelectorAll('.dropdown-menu-content').forEach(el => {
+                if(el.id !== dropdownId) el.classList.remove('show');
+            });
+            document.getElementById(dropdownId).classList.toggle('show');
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.closest('.odoo-dropdown')) {
+                document.querySelectorAll('.dropdown-menu-content').forEach(el => el.classList.remove('show'));
+            }
+        }
+
+        function handleSearchInput(event) {
+            state.searchQuery = event.target.value.toLowerCase().trim();
+            updateResetButtonVisibility();
+            renderTable();
+        }
+
+        function toggleFilter(type, value, label) {
+            let index = state.filters.findIndex(f => f.type === type && f.value === value);
+            if (index > -1) {
+                state.filters.splice(index, 1);
+            } else {
+                state.filters.push({ type, value, label });
+            }
+            renderFacets();
+            updateResetButtonVisibility();
+            renderTable();
+        }
+
+        function removeFacet(index) {
+            state.filters.splice(index, 1);
+            renderFacets();
+            updateResetButtonVisibility();
+            renderTable();
+        }
+
+        function setGroupBy(type, label) {
+            state.groupBy = type;
+            updateResetButtonVisibility();
+            renderTable();
+            document.querySelectorAll('.dropdown-menu-content').forEach(el => el.classList.remove('show'));
+        }
+
+        function resetAllState() {
+            state.searchQuery = '';
+            state.filters = [];
+            state.groupBy = 'none';
+
+            document.getElementById('searchInput').value = '';
+            renderFacets();
+            updateResetButtonVisibility();
+            renderTable();
+        }
+
+        function updateResetButtonVisibility() {
+            const resetBtn = document.getElementById('resetBtn');
+            const hasActiveState = state.searchQuery.length > 0 || state.filters.length > 0 || state.groupBy !== 'none';
+            
+            if (hasActiveState) {
+                resetBtn.classList.add('show');
+            } else {
+                resetBtn.classList.remove('show');
+            }
+        }
+
+        function renderFacets() {
+            const container = document.getElementById('activeFacets');
+            container.innerHTML = '';
+            state.filters.forEach((filter, index) => {
+                let facet = document.createElement('div');
+                facet.className = 'search-facet';
+                facet.innerHTML = `${filter.label} <span class="remove-facet" onclick="removeFacet(${index})">&times;</span>`;
+                container.appendChild(facet);
+            });
+        }
+
+        function toggleGroupRows(headerRow) {
+            headerRow.classList.toggle('collapsed');
+            let arrow = headerRow.querySelector('.group-arrow');
+            arrow.textContent = headerRow.classList.contains('collapsed') ? '▶' : '▼';
+
+            let next = headerRow.nextElementSibling;
+            while(next && !next.classList.contains('group-header-row')) {
+                next.style.display = headerRow.classList.contains('collapsed') ? 'none' : '';
+                next = next.nextElementSibling;
+            }
+        }
+
+        function viewDetail(id) {
+            alert(`Melihat detail data kuota emisi dengan ID: ${id}`);
+        }
+
+        function editItem(id) {
+            alert(`Edit data kuota emisi dengan ID: ${id}`);
+        }
+
+        function deleteItem(id) {
+            if(confirm(`Apakah Anda yakin ingin menghapus data instalasi dengan ID ${id}?`)) {
+                const index = masterData.findIndex(item => item.id === id);
+                if (index > -1) {
+                    masterData.splice(index, 1);
+                    renderTable();
+                }
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            let filteredData = masterData.filter(item => {
+                let matchesSearch = item.name.includes(state.searchQuery) || item.sku.toLowerCase().includes(state.searchQuery);
+                let matchesFilters = state.filters.every(f => {
+                    return item[f.type] === f.value;
+                });
+                return matchesSearch && matchesFilters;
+            });
+
+            if (filteredData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #94a3b8; padding: 24px;">Tidak ada unit emisi yang ditemukan.</td></tr>`;
+                return;
+            }
+
+            if (state.groupBy !== 'none') {
+                filteredData.sort((a, b) => a[state.groupBy].localeCompare(b[state.groupBy]));
+
+                let lastGroupVal = "";
+                filteredData.forEach(item => {
+                    let currentGroupVal = item[state.groupBy];
+                    if (currentGroupVal !== lastGroupVal) {
+                        lastGroupVal = currentGroupVal;
+                        let count = filteredData.filter(i => i[state.groupBy] === currentGroupVal).length;
+                        
+                        let headerRow = document.createElement('tr');
+                        headerRow.className = 'group-header-row';
+                        headerRow.setAttribute('onclick', 'toggleGroupRows(this)');
+                        headerRow.innerHTML = `<td colspan="7"><span class="group-arrow">▼</span> 📁 ${state.groupBy.toUpperCase()}: ${currentGroupVal} (${count} item)</td>`;
+                        tbody.appendChild(headerRow);
+                    }
+
+                    let row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${item.sku}</td>
+                        <td>${item.displayName}</td>
+                        <td><span class="badge ${item.badgeClass}">${item.category}</span></td>
+                        <td>${item.stock}</td>
+                        <td>${item.price}</td>
+                        <td><span class="badge ${item.statusClass}">${item.status}</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn-action btn-detail" onclick="viewDetail(${item.id})">Detail</button>
+                                <button class="btn-action btn-edit" onclick="editItem(${item.id})">Edit</button>
+                                <button class="btn-action btn-delete" onclick="deleteItem(${item.id})">Hapus</button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } else {
+                filteredData.forEach(item => {
+                    let row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${item.sku}</td>
+                        <td>${item.displayName}</td>
+                        <td><span class="badge ${item.badgeClass}">${item.category}</span></td>
+                        <td>${item.stock}</td>
+                        <td>${item.price}</td>
+                        <td><span class="badge ${item.statusClass}">${item.status}</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn-action btn-detail" onclick="viewDetail(${item.id})">Detail</button>
+                                <button class="btn-action btn-edit" onclick="editItem(${item.id})">Edit</button>
+                                <button class="btn-action btn-delete" onclick="deleteItem(${item.id})">Hapus</button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        }
+
+        window.onload = function() {
+            renderTable();
+        };
+    </script>
+</body>
+</html>
