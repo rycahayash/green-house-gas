@@ -373,6 +373,47 @@
             .close-btn { display: block; }
             .sidebar-overlay.active { display: block; opacity: 1; }
         }
+
+        /* Multi-level Group Header & Checkbox */
+        .group-header-row.group-level-0 {
+            background-color: #ecfdf5 !important;
+            color: #065f46;
+            font-weight: 700;
+        }
+        .group-header-row.group-level-0:hover {
+            background-color: #d1fae5 !important;
+        }
+        .group-header-row.group-level-1 {
+            background-color: #f0fdf4 !important;
+            color: #166534;
+            font-weight: 600;
+        }
+        .group-header-row.group-level-1:hover {
+            background-color: #dcfce7 !important;
+        }
+        .group-checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            cursor: pointer;
+        }
+        .group-checkbox-label input[type="checkbox"] {
+            accent-color: #059669;
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+        .group-order-badge {
+            background: #059669;
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 10px;
+            margin-left: auto;
+        }
+
     </style>
 </head>
 <body>
@@ -491,7 +532,7 @@
                             <svg viewBox="0 0 24 24"><path d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
                             Filters
                         </button>
-                        <div id="filterDropdown" class="dropdown-menu-content">
+                        <!-- <div id="filterDropdown" class="dropdown-menu-content">
                             <div class="dropdown-header">Status Kuota</div>
                             <div class="dropdown-item" onclick="toggleFilter('status', 'Tersedia', 'Status: Tersedia')">Kuota Tersedia</div>
                             <div class="dropdown-item" onclick="toggleFilter('status', 'Habis', 'Status: Habis')">Kuota Habis</div>
@@ -499,6 +540,41 @@
                             <div class="dropdown-item" onclick="toggleFilter('category', 'Energi', 'Sektor: Energi')">Energi</div>
                             <div class="dropdown-item" onclick="toggleFilter('category', 'Manufaktur', 'Sektor: Manufaktur')">Manufaktur</div>
                             <div class="dropdown-item" onclick="toggleFilter('category', 'Agrikultur', 'Sektor: Agrikultur')">Agrikultur</div>
+                        </div> -->
+                        <div id="filterDropdown" class="dropdown-menu-content">
+                            <div class="dropdown-header">Status Kuota</div>
+                            <div class="dropdown-item" onclick="toggleFilter('status', 'Tersedia', 'Status: Tersedia', event)">
+                                <label class="group-checkbox-label">
+                                    <input type="checkbox" id="chk-filter-status-Tersedia" onchange="toggleFilter('status', 'Tersedia', 'Status: Tersedia')">
+                                    <span>Kuota Tersedia</span>
+                                </label>
+                            </div>
+                            <div class="dropdown-item" onclick="toggleFilter('status', 'Habis', 'Status: Habis', event)">
+                                <label class="group-checkbox-label">
+                                    <input type="checkbox" id="chk-filter-status-Habis" onchange="toggleFilter('status', 'Habis', 'Status: Habis')">
+                                    <span>Kuota Habis</span>
+                                </label>
+                            </div>
+
+                            <div class="dropdown-header">Sektor Industri</div>
+                            <div class="dropdown-item" onclick="toggleFilter('category', 'Energi', 'Sektor: Energi', event)">
+                                <label class="group-checkbox-label">
+                                    <input type="checkbox" id="chk-filter-category-Energi" onchange="toggleFilter('category', 'Energi', 'Sektor: Energi')">
+                                    <span>Energi</span>
+                                </label>
+                            </div>
+                            <div class="dropdown-item" onclick="toggleFilter('category', 'Manufaktur', 'Sektor: Manufaktur', event)">
+                                <label class="group-checkbox-label">
+                                    <input type="checkbox" id="chk-filter-category-Manufaktur" onchange="toggleFilter('category', 'Manufaktur', 'Sektor: Manufaktur')">
+                                    <span>Manufaktur</span>
+                                </label>
+                            </div>
+                            <div class="dropdown-item" onclick="toggleFilter('category', 'Agrikultur', 'Sektor: Agrikultur', event)">
+                                <label class="group-checkbox-label">
+                                    <input type="checkbox" id="chk-filter-category-Agrikultur" onchange="toggleFilter('category', 'Agrikultur', 'Sektor: Agrikultur')">
+                                    <span>Agrikultur</span>
+                                </label>
+                            </div>
                         </div>
                     </div>
 
@@ -507,11 +583,31 @@
                             <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
                             Group By
                         </button>
-                        <div id="groupDropdown" class="dropdown-menu-content">
+                        <!-- <div id="groupDropdown" class="dropdown-menu-content">
                             <div class="dropdown-header">Kelompokkan Berdasarkan</div>
                             <div class="dropdown-item" onclick="setGroupBy('category', 'Sektor Industri')">Sektor Industri</div>
                             <div class="dropdown-item" onclick="setGroupBy('status', 'Status Kuota')">Status Kuota</div>
                             <div class="dropdown-item" onclick="setGroupBy('none', 'Tanpa Grouping')">-- Hapus Grouping --</div>
+                        </div> -->
+                        <div id="groupDropdown" class="dropdown-menu-content">
+                            <div class="dropdown-header">Kelompokkan Berdasarkan</div>
+                            <div class="dropdown-item" onclick="toggleGroupBy('category', event)">
+                                <label class="group-checkbox-label">
+                                    <input type="checkbox" id="chk-group-category" onchange="toggleGroupBy('category')">
+                                    <span>Sektor Industri</span>
+                                    <span class="group-order-badge" id="badge-order-category" style="display:none;"></span>
+                                </label>
+                            </div>
+                            <div class="dropdown-item" onclick="toggleGroupBy('status', event)">
+                                <label class="group-checkbox-label">
+                                    <input type="checkbox" id="chk-group-status" onchange="toggleGroupBy('status')">
+                                    <span>Status Kuota</span>
+                                    <span class="group-order-badge" id="badge-order-status" style="display:none;"></span>
+                                </label>
+                            </div>
+                            <div class="dropdown-item" style="border-top: 1px solid #f1f5f9; margin-top: 4px; color: #dc2626;" onclick="clearGroupBy()">
+                                Hapus Semua Grouping
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -550,7 +646,12 @@
         let state = {
             searchQuery: '',
             filters: [],
-            groupBy: 'none'
+            groupBy: [] // Array untuk menyimpan urutan multi-grouping
+        };
+
+        const groupLabels = {
+            category: 'Sektor Industri',
+            status: 'Status Kuota'
         };
 
         function toggleSidebar() {
@@ -584,7 +685,7 @@
                 const title = item.getAttribute('data-title') || '';
                 if (title.includes(query)) {
                     item.style.display = '';
-                    if(item.classList.contains('sub-menu') || item.querySelector('.sub-menu')) {
+                    if (item.classList.contains('sub-menu') || item.querySelector('.sub-menu')) {
                         item.classList.add('open');
                     }
                 } else {
@@ -600,7 +701,7 @@
 
         function toggleDropdown(dropdownId) {
             document.querySelectorAll('.dropdown-menu-content').forEach(el => {
-                if(el.id !== dropdownId) el.classList.remove('show');
+                if (el.id !== dropdownId) el.classList.remove('show');
             });
             document.getElementById(dropdownId).classList.toggle('show');
         }
@@ -617,13 +718,20 @@
             renderTable();
         }
 
-        function toggleFilter(type, value, label) {
+        // --- MULTI-FILTER (CHECKBOX + OR/AND) ---
+        function toggleFilter(type, value, label, event) {
+            // Mencegah double-trigger jika user klik langsung di input checkbox atau label
+            if (event && (event.target.tagName === 'INPUT' || event.target.tagName === 'LABEL')) {
+                return;
+            }
+
             let index = state.filters.findIndex(f => f.type === type && f.value === value);
             if (index > -1) {
                 state.filters.splice(index, 1);
             } else {
                 state.filters.push({ type, value, label });
             }
+            syncFilterCheckboxes();
             renderFacets();
             updateResetButtonVisibility();
             renderTable();
@@ -631,24 +739,73 @@
 
         function removeFacet(index) {
             state.filters.splice(index, 1);
+            syncFilterCheckboxes();
             renderFacets();
             updateResetButtonVisibility();
             renderTable();
         }
 
-        function setGroupBy(type, label) {
-            state.groupBy = type;
+        function syncFilterCheckboxes() {
+            document.querySelectorAll('#filterDropdown input[type="checkbox"]').forEach(chk => {
+                chk.checked = false;
+            });
+            state.filters.forEach(f => {
+                const chk = document.getElementById(`chk-filter-${f.type}-${f.value}`);
+                if (chk) chk.checked = true;
+            });
+        }
+
+        // --- MULTI-LEVEL GROUPING (CHECKBOX + URUTAN) ---
+        function toggleGroupBy(type, event) {
+            if (event && (event.target.tagName === 'INPUT' || event.target.tagName === 'LABEL')) {
+                return;
+            }
+
+            const idx = state.groupBy.indexOf(type);
+            if (idx > -1) {
+                state.groupBy.splice(idx, 1);
+            } else {
+                state.groupBy.push(type);
+            }
+            syncGroupCheckboxes();
+            updateResetButtonVisibility();
+            renderTable();
+        }
+
+        function clearGroupBy() {
+            state.groupBy = [];
+            syncGroupCheckboxes();
             updateResetButtonVisibility();
             renderTable();
             document.querySelectorAll('.dropdown-menu-content').forEach(el => el.classList.remove('show'));
         }
 
+        function syncGroupCheckboxes() {
+            Object.keys(groupLabels).forEach(key => {
+                const chk = document.getElementById(`chk-group-${key}`);
+                const badge = document.getElementById(`badge-order-${key}`);
+                const orderIdx = state.groupBy.indexOf(key);
+
+                if (chk) chk.checked = orderIdx > -1;
+                if (badge) {
+                    if (orderIdx > -1) {
+                        badge.textContent = orderIdx + 1;
+                        badge.style.display = 'inline-block';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                }
+            });
+        }
+
         function resetAllState() {
             state.searchQuery = '';
             state.filters = [];
-            state.groupBy = 'none';
+            state.groupBy = [];
 
             document.getElementById('searchInput').value = '';
+            syncFilterCheckboxes();
+            syncGroupCheckboxes();
             renderFacets();
             updateResetButtonVisibility();
             renderTable();
@@ -656,7 +813,7 @@
 
         function updateResetButtonVisibility() {
             const resetBtn = document.getElementById('resetBtn');
-            const hasActiveState = state.searchQuery.length > 0 || state.filters.length > 0 || state.groupBy !== 'none';
+            const hasActiveState = state.searchQuery.length > 0 || state.filters.length > 0 || state.groupBy.length > 0;
             
             if (hasActiveState) {
                 resetBtn.classList.add('show');
@@ -676,14 +833,49 @@
             });
         }
 
+        // --- ACCORDION GROUPING BERSARANG ---
         function toggleGroupRows(headerRow) {
+            const isCollapsing = !headerRow.classList.contains('collapsed');
             headerRow.classList.toggle('collapsed');
-            let arrow = headerRow.querySelector('.group-arrow');
-            arrow.textContent = headerRow.classList.contains('collapsed') ? '▶' : '▼';
+            
+            const arrow = headerRow.querySelector('.group-arrow');
+            arrow.textContent = isCollapsing ? '▶' : '▼';
 
+            const currentLevel = parseInt(headerRow.getAttribute('data-level'), 10);
             let next = headerRow.nextElementSibling;
-            while(next && !next.classList.contains('group-header-row')) {
-                next.style.display = headerRow.classList.contains('collapsed') ? 'none' : '';
+
+            while (next) {
+                if (next.classList.contains('group-header-row')) {
+                    const nextLevel = parseInt(next.getAttribute('data-level'), 10);
+                    if (nextLevel <= currentLevel) break;
+
+                    if (isCollapsing) {
+                        next.style.display = 'none';
+                    } else if (nextLevel === currentLevel + 1) {
+                        next.style.display = '';
+                    }
+                } else {
+                    if (isCollapsing) {
+                        next.style.display = 'none';
+                    } else {
+                        let parentCollapsed = false;
+                        let prev = next.previousElementSibling;
+                        while (prev) {
+                            if (prev.classList.contains('group-header-row')) {
+                                const pLevel = parseInt(prev.getAttribute('data-level'), 10);
+                                if (pLevel <= currentLevel) break;
+                                if (prev.classList.contains('collapsed')) {
+                                    parentCollapsed = true;
+                                    break;
+                                }
+                            }
+                            prev = prev.previousElementSibling;
+                        }
+                        if (!parentCollapsed) {
+                            next.style.display = '';
+                        }
+                    }
+                }
                 next = next.nextElementSibling;
             }
         }
@@ -697,7 +889,7 @@
         }
 
         function deleteItem(id) {
-            if(confirm(`Apakah Anda yakin ingin menghapus data instalasi dengan ID ${id}?`)) {
+            if (confirm(`Apakah Anda yakin ingin menghapus data instalasi dengan ID ${id}?`)) {
                 const index = masterData.findIndex(item => item.id === id);
                 if (index > -1) {
                     masterData.splice(index, 1);
@@ -706,15 +898,83 @@
             }
         }
 
+        function createDataRow(item) {
+            let row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${item.sku}</td>
+                <td>${item.displayName}</td>
+                <td><span class="badge ${item.badgeClass}">${item.category}</span></td>
+                <td>${item.stock}</td>
+                <td>${item.price}</td>
+                <td><span class="badge ${item.statusClass}">${item.status}</span></td>
+                <td>
+                    <div class="action-btns">
+                        <button class="btn-action btn-detail" onclick="viewDetail(${item.id})">Detail</button>
+                        <button class="btn-action btn-edit" onclick="editItem(${item.id})">Edit</button>
+                        <button class="btn-action btn-delete" onclick="deleteItem(${item.id})">Hapus</button>
+                    </div>
+                </td>
+            `;
+            return row;
+        }
+
+        function renderGroupedRows(data, level, tbody) {
+            const groupField = state.groupBy[level];
+            const groups = {};
+
+            data.sort((a, b) => a[groupField].localeCompare(b[groupField]));
+            data.forEach(item => {
+                const key = item[groupField];
+                if (!groups[key]) groups[key] = [];
+                groups[key].push(item);
+            });
+
+            Object.keys(groups).forEach(groupVal => {
+                const groupItems = groups[groupVal];
+                const indentPx = level * 24;
+
+                const headerRow = document.createElement('tr');
+                headerRow.className = `group-header-row group-level-${level}`;
+                headerRow.setAttribute('data-level', level);
+                headerRow.setAttribute('onclick', 'toggleGroupRows(this)');
+                headerRow.innerHTML = `
+                    <td colspan="7" style="padding-left: ${16 + indentPx}px;">
+                        <span class="group-arrow">▼</span> 
+                        ${level === 0 ? '📁' : '📂'} 
+                        ${groupLabels[groupField].toUpperCase()}: ${groupVal} (${groupItems.length} item)
+                    </td>
+                `;
+                tbody.appendChild(headerRow);
+
+                if (level + 1 < state.groupBy.length) {
+                    renderGroupedRows(groupItems, level + 1, tbody);
+                } else {
+                    groupItems.forEach(item => {
+                        tbody.appendChild(createDataRow(item));
+                    });
+                }
+            });
+        }
+
         function renderTable() {
             const tbody = document.getElementById('tableBody');
             tbody.innerHTML = '';
 
+            // Kelompokkan filter aktif berdasarkan type
+            const filtersByType = {};
+            state.filters.forEach(f => {
+                if (!filtersByType[f.type]) filtersByType[f.type] = [];
+                filtersByType[f.type].push(f.value);
+            });
+
             let filteredData = masterData.filter(item => {
                 let matchesSearch = item.name.includes(state.searchQuery) || item.sku.toLowerCase().includes(state.searchQuery);
-                let matchesFilters = state.filters.every(f => {
-                    return item[f.type] === f.value;
+
+                // Antar kategori = AND (.every), dalam kategori yang sama = OR (.includes)
+                let matchesFilters = Object.keys(filtersByType).every(type => {
+                    return filtersByType[type].includes(item[type]);
                 });
+
                 return matchesSearch && matchesFilters;
             });
 
@@ -723,60 +983,11 @@
                 return;
             }
 
-            if (state.groupBy !== 'none') {
-                filteredData.sort((a, b) => a[state.groupBy].localeCompare(b[state.groupBy]));
-
-                let lastGroupVal = "";
-                filteredData.forEach(item => {
-                    let currentGroupVal = item[state.groupBy];
-                    if (currentGroupVal !== lastGroupVal) {
-                        lastGroupVal = currentGroupVal;
-                        let count = filteredData.filter(i => i[state.groupBy] === currentGroupVal).length;
-                        
-                        let headerRow = document.createElement('tr');
-                        headerRow.className = 'group-header-row';
-                        headerRow.setAttribute('onclick', 'toggleGroupRows(this)');
-                        headerRow.innerHTML = `<td colspan="7"><span class="group-arrow">▼</span> 📁 ${state.groupBy.toUpperCase()}: ${currentGroupVal} (${count} item)</td>`;
-                        tbody.appendChild(headerRow);
-                    }
-
-                    let row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td>${item.sku}</td>
-                        <td>${item.displayName}</td>
-                        <td><span class="badge ${item.badgeClass}">${item.category}</span></td>
-                        <td>${item.stock}</td>
-                        <td>${item.price}</td>
-                        <td><span class="badge ${item.statusClass}">${item.status}</span></td>
-                        <td>
-                            <div class="action-btns">
-                                <button class="btn-action btn-detail" onclick="viewDetail(${item.id})">Detail</button>
-                                <button class="btn-action btn-edit" onclick="editItem(${item.id})">Edit</button>
-                                <button class="btn-action btn-delete" onclick="deleteItem(${item.id})">Hapus</button>
-                            </div>
-                        </td>
-                    `;
-                    tbody.appendChild(row);
-                });
+            if (state.groupBy.length > 0) {
+                renderGroupedRows(filteredData, 0, tbody);
             } else {
                 filteredData.forEach(item => {
-                    let row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td>${item.sku}</td>
-                        <td>${item.displayName}</td>
-                        <td><span class="badge ${item.badgeClass}">${item.category}</span></td>
-                        <td>${item.stock}</td>
-                        <td>${item.price}</td>
-                        <td><span class="badge ${item.statusClass}">${item.status}</span></td>
-                        <td>
-                            <div class="action-btns">
-                                <button class="btn-action btn-detail" onclick="viewDetail(${item.id})">Detail</button>
-                                <button class="btn-action btn-edit" onclick="editItem(${item.id})">Edit</button>
-                                <button class="btn-action btn-delete" onclick="deleteItem(${item.id})">Hapus</button>
-                            </div>
-                        </td>
-                    `;
-                    tbody.appendChild(row);
+                    tbody.appendChild(createDataRow(item));
                 });
             }
         }
